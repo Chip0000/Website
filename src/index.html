@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chip Bishop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080b0f; --surface: #0e1318; --surface2: #141b24;
+      --border: #1e2a36; --accent: #00d4ff; --accent2: #0098cc;
+      --text: #e8edf2; --muted: #5a7a8a; --highlight: #1a3040;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; line-height: 1.6; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1000; opacity: 0.5;
+    }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem; background: rgba(8,11,15,0.85);
+      backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Space Mono', monospace; font-size: 1rem; color: var(--accent); text-decoration: none; letter-spacing: 0.05em; }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--muted); text-decoration: none; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.25s; }
+    .nav-links a:hover { color: var(--accent); }
+    #hero { min-height: 100vh; display: flex; align-items: center; padding: 8rem 3rem 4rem; position: relative; overflow: hidden; }
+    .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px); background-size: 60px 60px; }
+    .hero-glow { position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%); top: -100px; right: -100px; pointer-events: none; }
+    .hero-content { position: relative; max-width: 900px; }
+    .hero-tag { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+    h1 { font-size: clamp(3.5rem, 8vw, 7rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s 0.4s forwards; }
+    h1 span { color: var(--accent); }
+    .hero-desc { font-size: 1.15rem; color: var(--muted); max-width: 520px; margin-bottom: 2.5rem; line-height: 1.7; opacity: 0; animation: fadeUp 0.8s 0.6s forwards; }
+    .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.8s 0.8s forwards; }
+    .btn { padding: 0.8rem 1.8rem; font-family: 'Space Mono', monospace; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; border-radius: 3px; transition: all 0.25s; cursor: pointer; border: none; display: inline-block; }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-primary:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,255,0.25); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .hero-stats { display: flex; gap: 3rem; margin-top: 5rem; padding-top: 3rem; border-top: 1px solid var(--border); opacity: 0; animation: fadeUp 0.8s 1s forwards; flex-wrap: wrap; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
+    section { padding: 6rem 3rem; max-width: 1100px; margin: 0 auto; }
+    .section-label { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+    .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 3rem; line-height: 1.1; }
+    #about .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+    #about p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; font-size: 1.05rem; }
+    .about-highlights { display: flex; flex-direction: column; gap: 1.2rem; }
+    .highlight-item { padding: 1.2rem 1.5rem; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; transition: background 0.25s; }
+    .highlight-item:hover { background: var(--surface2); }
+    .highlight-item strong { display: block; font-size: 0.85rem; color: var(--text); margin-bottom: 0.3rem; }
+    .highlight-item span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+    .skill-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; transition: border-color 0.25s, transform 0.25s; }
+    .skill-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .skill-card h4 { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tag { padding: 0.25rem 0.6rem; background: var(--highlight); border-radius: 2px; font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--text); letter-spacing: 0.05em; }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before { content: ''; position: absolute; left: 0; top: 0.5rem; bottom: 0; width: 1px; background: var(--border); }
+    .timeline-item { position: relative; margin-bottom: 3rem; padding-left: 1.5rem; }
+    .timeline-item::before { content: ''; position: absolute; left: -2rem; top: 0.5rem; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .timeline-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .timeline-role { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .timeline-date { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--accent); letter-spacing: 0.08em; white-space: nowrap; margin-top: 0.2rem; }
+    .timeline-company { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.8rem; }
+    .timeline-bullets { list-style: none; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+    .timeline-bullets li { position: relative; padding-left: 1.2rem; margin-bottom: 0.4rem; }
+    .timeline-bullets li::before { content: '›'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+    .edu-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 2rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; }
+    .edu-school { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .edu-degree { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--accent); margin-bottom: 1rem; }
+    .edu-courses { font-size: 0.85rem; color: var(--muted); line-height: 1.7; max-width: 560px; }
+    .gpa-num { font-size: 2.5rem; font-weight: 800; color: var(--accent); }
+    .gpa-label { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    #contact { border-top: 1px solid var(--border); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .contact-desc { font-size: 1.1rem; color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+    .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-link { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; text-decoration: none; color: var(--text); font-family: 'Space Mono', monospace; font-size: 0.8rem; transition: all 0.25s; }
+    .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateX(4px); }
+    .link-icon { font-size: 1rem; width: 1.5rem; text-align: center; }
+    footer { padding: 2rem 3rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    footer p { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--muted); letter-spacing: 0.08em; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.7s, transform 0.7s; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; } .nav-links { gap: 1.5rem; }
+      section { padding: 4rem 1.5rem; } #hero { padding: 7rem 1.5rem 3rem; }
+      #about .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-logo" href="#hero">CB_</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#resume">Resume</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <p class="hero-tag">// EE &amp; Software Engineer</p>
+      <h1>Chip<br /><span>Bishop</span></h1>
+      <p class="hero-desc">Electrical Engineering student at UC Santa Cruz building at the intersection of hardware, embedded systems, and modern software. Currently doing research on event-driven cameras and developing software at Peopled.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#contact">Get in Touch</a>
+        <a class="btn btn-ghost" href="#experience">View My Work</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-num">3.4</div><div class="stat-label">GPA — UC Santa Cruz</div></div>
+        <div><div class="stat-num">4+</div><div class="stat-label">Years of Experience</div></div>
+        <div><div class="stat-num">10+</div><div class="stat-label">Tech Skills</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="fade-in">
+      <p class="section-label">// 01. About</p>
+      <h2 class="section-title">Who I Am</h2>
+      <div class="about-grid">
+        <div>
+          <p>I'm Chip, an Electrical Engineering student at UC Santa Cruz (graduating Dec 2026) passionate about the full stack — from soldering flex PCBs to shipping RESTful APIs. I love problems that cross the hardware-software boundary.</p>
+          <p>I've done research in particle physics, built mobile app modules in AWS, and led hardware fabrication projects using Fusion 360 and ANSYS HFSS. I'm also a mentor, Eagle Scout, and maker at heart.</p>
+          <p>Currently working at Peopled as a Software Engineer while conducting undergraduate research on visible light communication systems at the Colleen Josephson Lab at Baskin Engineering.</p>
+        </div>
+        <div class="about-highlights">
+          <div class="highlight-item"><strong>🎓 UC Santa Cruz</strong><span>B.S. Electrical Engineering · ABET-Accredited · Dec 2026</span></div>
+          <div class="highlight-item"><strong>💼 Peopled — Software Engineer</strong><span>RAG pipelines · LLM integrations · Custom databases</span></div>
+          <div class="highlight-item"><strong>🔬 Josephson Lab — Undergraduate Researcher</strong><span>VLC · BeagleBone Black · Event-driven cameras</span></div>
+          <div class="highlight-item"><strong>🦅 Eagle Scout</strong><span>Leadership · Community Service · Team Coordination</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" style="padding-top:0">
+    <div class="fade-in">
+      <p class="section-label">// 02. Skills</p>
+      <h2 class="section-title">What I Work With</h2>
+      <div class="skills-grid">
+        <div class="skill-card"><h4>Languages</h4><div class="skill-tags"><span class="tag">Python</span><span class="tag">C</span><span class="tag">JavaScript</span><span class="tag">TypeScript</span><span class="tag">MATLAB</span><span class="tag">R</span><span class="tag">Bash</span><span class="tag">RISC-V</span></div></div>
+        <div class="skill-card"><h4>Web &amp; Cloud</h4><div class="skill-tags"><span class="tag">HTML/CSS</span><span class="tag">React</span><span class="tag">Three.js</span><span class="tag">JSON</span><span class="tag">AJAX</span><span class="tag">AWS Lambda</span><span class="tag">CloudWatch</span></div></div>
+        <div class="skill-card"><h4>EE &amp; CAD</h4><div class="skill-tags"><span class="tag">ANSYS HFSS</span><span class="tag">Fusion 360</span><span class="tag">Cadence Allegro</span><span class="tag">OrCAD</span><span class="tag">Simulink</span><span class="tag">Soldering</span></div></div>
+        <div class="skill-card"><h4>Tools &amp; Other</h4><div class="skill-tags"><span class="tag">Git</span><span class="tag">LaTeX</span><span class="tag">Embedded Systems</span><span class="tag">Oscilloscopes</span><span class="tag">3D Printing</span><span class="tag">Laser Cutting</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="fade-in">
+      <p class="section-label">// 03. Experience</p>
+      <h2 class="section-title">What I've Built</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-header"><div><div class="timeline-role">Software Engineer</div><div class="timeline-company">Peopled</div></div><div class="timeline-date">Aug 2025 – Present</div></div>
+          <ul class="timeline-bullets"><li>Processing and verifying RAG documents for equity plans</li><li>Implementation of custom databases integrated with LLMs</li></ul>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-header"><div><div class="timeline-role">Software Developer Intern</div><div class="timeline-company">Modo Labs</div></div><div class="timeline-date">Jun 2025 – Aug 2025</div></div>
+          <ul class="timeline-bullets"><li>Created mobile app modules in AWS using Lambda and CloudWatch</li><li>Designed a university housing portal providing clear access to Santa Cruz area housing resources</li><li>Built a RESTful API for a university-professor database with auth and role-based access control</li></ul>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-header"><div><div class="timeline-role">Undergraduate Researcher</div><div class="timeline-company">Baskin Engineering at UCSC — Colleen Josephson Lab</div></div><div class="timeline-date">Apr 2025 – Present</div></div>
+          <ul class="timeline-bullets"><li>Implemented LED modulation and timing control using BeagleBone Black for VLC experiments</li><li>Designed and built a more compact LED array using circuit board soldering for assembly</li><li>Researching the EVK4 event-driven camera's usefulness for VLC compared to phone cameras</li></ul>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-header"><div><div class="timeline-role">Laboratory Technician</div><div class="timeline-company">Santa Cruz Institute for Particle Physics</div></div><div class="timeline-date">Mar 2024 – Jan 2025</div></div>
+          <ul class="timeline-bullets"><li>Built a collimator in Autodesk Fusion 360 for testing sensors studying rare pion decay — increased measurement accuracy by ~15%</li><li>Designed a flex PCB model in ANSYS HFSS for testing under simulated abnormal lab conditions, cutting analysis time by 40%</li><li>Design improvements reduced cross-talk by 30%</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="resume" style="border-top: 1px solid var(--border);">
+    <div class="fade-in">
+      <p class="section-label">// 04. Education &amp; Resume</p>
+      <h2 class="section-title">Academic Background</h2>
+      <div class="edu-card">
+        <div>
+          <div class="edu-school">University of California, Santa Cruz</div>
+          <div class="edu-degree">B.S. Electrical Engineering · ABET-Accredited · Dec 2026</div>
+          <div class="edu-courses">Relevant coursework includes Analog Electronics, Electromagnetic Fields and Waves, Logic Design, EDA Tools for PCB Design, High-Speed Digital Design, Bioelectronics, Optoelectronics and Photonics, Computer Systems and C Programming, Communications Systems, Signals and Systems, Electronic Circuits, and Properties of Materials.</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="gpa-num">3.4</div>
+          <div class="gpa-label">GPA</div>
+        </div>
+      </div>
+      <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="https://www.linkedin.com/in/chip-bishop/" target="_blank">LinkedIn Profile</a>
+        <a class="btn btn-ghost" href="https://github.com/Chip0000" target="_blank">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="fade-in">
+      <p class="section-label">// 05. Contact</p>
+      <h2 class="section-title">Let's Connect</h2>
+      <div class="contact-grid">
+        <div>
+          <p class="contact-desc">I'm always open to new opportunities, interesting projects, and conversations about hardware, software, or anything in between. Drop me a line.</p>
+          <a class="btn btn-primary" href="mailto:rabishop03@gmail.com">Send an Email</a>
+        </div>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:rabishop03@gmail.com"><span class="link-icon">✉</span>rabishop03@gmail.com</a>
+          <a class="contact-link" href="tel:5122214327"><span class="link-icon">✆</span>512-221-4327</a>
+          <a class="contact-link" href="https://www.linkedin.com/in/chip-bishop/" target="_blank"><span class="link-icon">in</span>linkedin.com/in/chip-bishop</a>
+          <a class="contact-link" href="https://github.com/Chip0000" target="_blank"><span class="link-icon">⌥</span>github.com/Chip0000</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Chip Bishop — All rights reserved</p>
+    <p>Built with HTML · CSS · JS</p>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+      navLinks.forEach(a => { a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : ''; });
+    });
+  </script>
+</body>
+</html>
